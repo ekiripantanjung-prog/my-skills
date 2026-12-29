@@ -3,7 +3,7 @@
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV=['','Dasar','Menengah','Mahir'],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SPLIT={lower:[['Lower A',1],0,['Upper'],0,['Lower B',1],['Jalan kaki'],0],prog:[['Hari A',1],0,['Hari B'],0,['Hari C',1],0,0],run:[['Lari',1],0,['Lari',1],0,0,['Lari',1],0],mma:[['Strik- ing'],['Grapp- ling'],['Kuat'],['Wrest- ling'],['MMA ringan'],['Spar- ring',1],0]};
+const SPLIT={empat:[['Dada bahu trisep',1],['Kaki',1],0,['Pung- gung bisep',1],['Cam- puran',1],0,0],lower:[['Lower A',1],0,['Upper'],0,['Lower B',1],['Jalan kaki'],0],prog:[['Hari A',1],0,['Hari B'],0,['Hari C',1],0,0],run:[['Lari',1],0,['Lari',1],0,0,['Lari',1],0],mma:[['Strik- ing'],['Grapp- ling'],['Kuat'],['Wrest- ling'],['MMA ringan'],['Spar- ring',1],0]};
 /* ---------- simpanan ---------- */
 const EMPTY=()=>({v:1,done:{},notes:{},checks:{},log:[],skills:[],units:{},plans:{},last:null});
 let S=EMPTY(),db=null;
@@ -21,7 +21,7 @@ const findU=id=>{for(const s of all()){const u=units(s).find(u=>u.id===id);if(u)
 const findP=id=>{for(const s of all()){const p=plans(s).find(p=>p.id===id);if(p)return{s,p}}};
 const mins=p=>p.b.reduce((a,b)=>a+b[0],0);
 /* ---------- gambar ---------- */
-const il=f=>{const[,k,a]=f.split(':');return IL[k](SPLIT[a])};
+const il=f=>{const[,k,a]=f.split(':');return IL[k](SPLIT[a]||+a)};
 const thumb=u=>{if(u.img)return`<img src="${esc(u.img)}" alt="">`;const f=(u.f||[])[0];if(!f)return`<i aria-hidden="true">${esc(u.t[0])}</i>`;if(typeof f!=='string')return`<i aria-hidden="true">${f.sc?'Do':'Beat'}</i>`;return f.startsWith('IL:')?il(f):FIG.svg(G[f],G[f].fr.length>1?1:0)};
 const LAB={CR:'Crash',HH:'Hi-hat',T1:'Tom 1',T2:'Tom 2',SN:'Snare',FT:'Floor',BD:'Kick'};
 let figs=[];
@@ -50,9 +50,9 @@ const step=now=>{for(const x of figs){if(!x.on||!x.svg.isConnected)continue;cons
 const prog=s=>{const u=units(s),d=u.filter(x=>S.done[x.id]).length;return[d,u.length]};
 let query='';
 const tile=s=>{const[d,n]=prog(s);return`<a class="tile c g-${s.g}" href="#s-${s.id}"><b>${esc(s.n)}</b><span>${d?`${d} dari ${n} dikuasai`:n?`${n} materi`:'Belum ada materi'}</span>${s.art?FIG.svg(G[s.art],G[s.art].fr.length-1):''}</a>`};
-const item=(s,u)=>`<a class="it c g-${s.g}" style="color:var(--ink)" href="#u-${u.id}"><span class="th">${thumb(u)}</span><span><b>${esc(u.t)}</b><small>${LV[u.lv]||''}${u.dose?', '+esc(u.dose):''}</small></span><span class="ck ${S.done[u.id]?'on':''}" ${S.done[u.id]?'aria-label="Sudah dikuasai"':''}></span></a>`;
+const item=(s,u)=>`<a class="it c g-${s.g}" style="color:var(--ink)" href="#u-${u.id}"><span class="th">${thumb(u)}</span><span><b>${esc(u.t)}</b><small>${LV[u.lv]||''}${u.al?', '+esc(u.al):u.dose?', '+esc(u.dose):''}</small></span><span class="ck ${S.done[u.id]?'on':''}" ${S.done[u.id]?'aria-label="Sudah dikuasai"':''}></span></a>`;
 const planCard=(s,p)=>`<a class="plan c g-${s.g}" href="#p-${p.id}"><h3>${esc(p.t)}</h3><span>${esc(s.n)}, ${mins(p)} menit${p.who?'. '+esc(p.who):''}</span><span class="seg" aria-hidden="true">${p.b.map(b=>`<i style="flex:${b[0]}"></i>`).join('')}</span></a>`;
-const results=()=>{const q=query.toLowerCase().trim();if(!q)return'';const r=[];for(const s of all())for(const u of units(s))if((s.n+' '+u.t+' '+u.why+' '+(u.s||[]).join(' ')).toLowerCase().includes(q))r.push([u.t.toLowerCase().includes(q)?0:1,s,u]);r.sort((a,b)=>a[0]-b[0]);
+const results=()=>{const q=query.toLowerCase().trim();if(!q)return'';const r=[];for(const s of all())for(const u of units(s))if((s.n+' '+u.t+' '+(u.k||'')+' '+(u.al||'')+' '+u.why+' '+(u.s||[]).join(' ')).toLowerCase().includes(q))r.push([u.t.toLowerCase().includes(q)?0:1,s,u]);r.sort((a,b)=>a[0]-b[0]);
  return`<h2>${r.length} materi ditemukan</h2><div class="list">${r.slice(0,40).map(x=>item(x[1],x[2])).join('')}</div>`};
 let deferred=null;const canInstall=()=>window.top===window&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;
 const V={
@@ -60,10 +60,10 @@ home(){const l=S.last&&findU(S.last),p=findP('p-gw1');const h=l?.u.f?.find(f=>ty
  return`<header class="top hero c g-${gs}"><div class="w"><div class="tx"><h1>My skills</h1><p>${l?`Terakhir dibuka: ${esc(l.u.t)}, ${esc(l.s.n)}.`:'Buka materinya, pelajari gerakannya, lalu pakai rencana sesi saat melatih orang lain.'}</p><div class="row">${l?`<a class="btn" href="#u-${l.u.id}">Lanjutkan</a>`:`<a class="btn" href="#p-${p.p.id}">Sesi gym perempuan pemula</a>`}${canInstall()?'<button class="k" data-a="install">Instal di HP</button>':''}</div></div><div data-fig="${h in G?h:'roundk'}"><svg class="fg big" viewBox="${G[h].vb||'0 0 260 200'}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FIG.draw(G[h],G[h].fr[0].p)}</svg></div></div></header>
  <div class="w"><label for="q" style="margin-top:20px">Cari materi</label><input id="q" type="search" placeholder="Misalnya hip thrust, fade, jab" value="${esc(query)}"><div id="res">${results()}</div>
  <div id="groups" ${query?'hidden':''}>${GROUPS.map(([g,n])=>{const L=all().filter(s=>s.g===g);return`<h2>${n}</h2><div class="tiles">${L.map(tile).join('')}${g==='tambahan'?'<a class="tile add" href="#new-skill"><b>Tambah skill</b><span>Buat slot untuk skill yang sedang kamu pelajari</span></a>':''}</div>`}).join('')}</div></div>`},
-s(id){const s=skill(id);if(!s)return V.none();const[d,n]=prog(s),tab=tabs[id]||'belajar',cats=[...new Set(units(s).map(u=>u.k||'Materi'))];
+s(id){const s=skill(id);if(!s)return V.none();const[d,n]=prog(s),tab=tabs[id]||'belajar',ks=[...new Set(units(s).map(u=>u.k||'Materi'))],cats=[...(s.order||[]).filter(k=>ks.includes(k)),...ks.filter(k=>!(s.order||[]).includes(k))];
  const T=(k,t)=>`<button role="tab" data-a="tab" data-t="${k}" data-s="${id}" aria-selected="${tab===k}">${t}</button>`;
  let b='';
- if(tab==='belajar')b=`${cats.map(k=>`<h2>${esc(k)}</h2><div class="list">${units(s).filter(u=>(u.k||'Materi')===k).map(u=>item(s,u)).join('')}</div>`).join('')||'<h2>Belum ada materi</h2><p class="empty">Tulis langkah pertama yang kamu pelajari hari ini. Foto dan tautan video bisa ikut disimpan.</p>'}<div class="row" style="margin-top:20px"><a class="btn q" href="#new-unit-${id}">Tambah materi</a>${s.mine?`<a class="btn q" href="#edit-skill-${id}">Ubah skill</a>`:''}</div>${warn(s)}${src(s)}`;
+ if(tab==='belajar')b=`${cats.length>4?`<div class="chips">${cats.map((k,i)=>`<button class="q" data-a="jump" data-i="${i}">${esc(k)}</button>`).join('')}</div>`:''}${cats.map((k,i)=>`<h2 id="cat-${i}">${esc(k)}</h2><div class="list">${units(s).filter(u=>(u.k||'Materi')===k).map(u=>item(s,u)).join('')}</div>`).join('')||'<h2>Belum ada materi</h2><p class="empty">Tulis langkah pertama yang kamu pelajari hari ini. Foto dan tautan video bisa ikut disimpan.</p>'}<div class="row" style="margin-top:20px"><a class="btn q" href="#new-unit-${id}">Tambah materi</a>${s.mine?`<a class="btn q" href="#edit-skill-${id}">Ubah skill</a>`:''}</div>${warn(s)}${src(s)}`;
  if(tab==='melatih'){const t=s.teach;b=`<h2>Rencana sesi</h2>${plans(s).map(p=>planCard(s,p)).join('')||'<p class="empty">Belum ada rencana sesi.</p>'}<a class="btn q" href="#new-plan-${id}">Buat rencana sendiri</a>${t?`<h2>Tahapan melatih</h2><div class="road">${t.road.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div><h2>Tanyakan sebelum mulai</h2><ul>${t.intake.map(x=>`<li>${x}</li>`).join('')}</ul><h2>Cara mengoreksi</h2><ul>${t.cues.map(x=>`<li>${x}</li>`).join('')}</ul><h2>Penilaian peserta</h2><div class="checks">${t.check.map((x,i)=>`<label><input type="checkbox" id="ck-${id}-${i}" data-ck="${id}-${i}" ${S.checks[id+'-'+i]?'checked':''}>${x}</label>`).join('')}</div><button class="t" data-a="uncheck" data-s="${id}">Kosongkan untuk peserta berikutnya</button>`:''}${warn(s)}`}
  if(tab==='catatan'){const L=S.log.filter(x=>x.s===id);b=`<h2>Catatan ${esc(s.n)}</h2><textarea id="sn-${id}" data-note="s:${id}" aria-label="Catatan" placeholder="Target, hasil latihan, hal yang perlu ditanyakan">${esc(S.notes['s:'+id])}</textarea><small>Tersimpan otomatis di perangkat ini.</small><h2>Riwayat melatih</h2>${L.map(logRow).join('')||'<p class="empty">Selesaikan satu sesi, lalu catatannya muncul di sini.</p>'}`}
  return`<header class="top hero c g-${s.g}"><div class="w"><div class="tx"><a class="back" href="#home">Semua skill</a><h1>${esc(s.n)}</h1><p>${esc(s.d)}</p>${n?`<span>${d} dari ${n} materi dikuasai</span><div class="bar"><i style="width:${n?d/n*100:0}%"></i></div>`:''}</div>${s.art?`<div data-fig="${s.art}"><svg class="fg big" viewBox="${G[s.art].vb||'0 0 260 200'}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FIG.draw(G[s.art],G[s.art].fr[0].p)}</svg></div>`:''}</div></header><div class="tabs c g-${s.g}" role="tablist"><div class="w">${T('belajar','Belajar')}${T('melatih','Melatih')}${T('catatan','Catatan')}</div></div><div class="w">${b}</div>`},
@@ -71,7 +71,7 @@ u(id){const r=findU(id);if(!r)return V.none();const{s,u}=r,L=units(s),i=L.indexO
  const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('tutorial '+u.t+' '+s.n);
  return`<div class="c g-${s.g}"><header class="top"><div class="w" style="padding-bottom:20px"><a class="back" href="#s-${s.id}">${esc(s.n)}</a><h1 style="font-size:clamp(30px,8vw,44px)">${esc(u.t)}</h1><span style="margin-top:8px">${LV[u.lv]||''}${u.dose?'. '+esc(u.dose):''}</span></div></header></div>
  <div class="w two" style="padding-top:18px"><div class="st c g-${s.g}">${u.img?`<img class="ph" src="${esc(u.img)}" alt="Foto materi">`:''}${(u.f||[]).map(figure).join('')}</div>
- <div>${u.why?`<p style="font-size:18.5px">${esc(u.why)}</p>`:''}${u.s?.length?`<h2>Langkah</h2><ol class="steps">${u.s.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:''}
+ <div>${u.al?`<p class="dose">Alat: ${esc(u.al)}</p>`:''}${u.why?`<p style="font-size:18.5px">${esc(u.why)}</p>`:''}${u.s?.length?`<h2>Langkah</h2><ol class="steps">${u.s.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`:''}
  ${u.e?`<h2>Kesalahan dan perbaikannya</h2><div class="fix">${u.e.map(x=>`<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('')}</div>`:''}
  ${u.d?`<h2>Latihan</h2><p>${esc(u.d)}</p>`:''}${u.tool?`<button class="q" data-a="tool" data-v="${u.tool}">Buka ${u.tool.startsWith('metro')?'metronom':'timer'}</button>`:''}
  <h2>Catatanku</h2><textarea id="un-${id}" data-note="${id}" aria-label="Catatan materi" placeholder="Beban, tempo, atau hal yang perlu diingat">${esc(S.notes[id])}</textarea>
@@ -143,6 +143,7 @@ const merge=t=>{let d;try{d=JSON.parse(t)}catch{return toast('Berkas cadangan ti
 const dump=()=>JSON.stringify({app:'myskills',at:new Date().toISOString(),state:S});
 const shrink=f=>new Promise((r,x)=>{const i=new Image(),o=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(o);r(c.toDataURL('image/jpeg',.78))};i.onerror=x;i.src=o});
 const A={
+jump(b){$('#cat-'+b.dataset.i).scrollIntoView({behavior:still?'auto':'smooth'})},
 tab(b){tabs[b.dataset.s]=b.dataset.t;const y=scrollY,top=$('.tabs').offsetTop;render();scrollTo(0,Math.min(y,top))},
 frame(b){const x=figs.find(x=>x.e.contains(b));x.on=0;const i=+b.dataset.i;x.svg.innerHTML=FIG.draw(x.F,x.F.fr[i].p);x.h=i;mark(x,i);x.t0=performance.now()-i*(HOLD+MOVE);$('.pl',x.e).textContent='Putar'},
 play(b){const x=figs.find(x=>x.e.contains(b));x.on=!x.on;if(x.on)x.t0=performance.now()-Math.max(0,x.last)*(HOLD+MOVE);x.h=-1;b.textContent=x.on?'Jeda':'Putar'},
