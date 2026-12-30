@@ -3,9 +3,9 @@
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV=['','Dasar','Menengah','Mahir'],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SPLIT={bulk:[['Dada bahu trisep',1],['Kaki',1],0,['Pung- gung bisep',1],['Cam- puran',1],['Jalan'],0],bulkp:[['Lower A',1],['Upper',1],0,['Lower B',1],['Cam- puran',1],['Jalan'],0],cut:[['Dada bahu trisep',1],['Kaki',1],['Kardio'],['Pung- gung bisep',1],['Cam- puran',1],['Kardio'],0],turun:[['Beban',1],['Jalan'],['Beban',1],['Jalan'],['Beban',1],['Jalan'],0],empat:[['Dada bahu trisep',1],['Kaki',1],0,['Pung- gung bisep',1],['Cam- puran',1],0,0],lower:[['Lower A',1],0,['Upper'],0,['Lower B',1],['Jalan kaki'],0],prog:[['Hari A',1],0,['Hari B'],0,['Hari C',1],0,0],run:[['Lari',1],0,['Lari',1],0,0,['Lari',1],0],mma:[['Strik- ing'],['Grapp- ling'],['Kuat'],['Wrest- ling'],['MMA ringan'],['Spar- ring',1],0]};
+const SPLIT={bulk:[['Dada bahu trisep',1],['Kaki',1],0,['Pung- gung bisep',1],['Cam- puran',1],['Jalan'],0],bulkp:[['Lower A',1],['Upper',1],0,['Lower B',1],['Cam- puran',1],['Jalan'],0],cut:[['Dada bahu trisep',1],['Kaki',1],['Kardio'],['Pung- gung bisep',1],['Cam- puran',1],['Kardio'],0],turun:[['Beban',1],['Jalan'],['Beban',1],['Jalan'],['Beban',1],['Jalan'],0],empat:[['Dada bahu trisep',1],['Kaki',1],0,['Pung- gung bisep',1],['Cam- puran',1],0,0],lower:[['Lower A',1],0,['Upper'],0,['Lower B',1],['Jalan kaki'],0],prog:[['Hari A',1],0,['Hari B'],0,['Hari C',1],0,0],ppl:[['Push',1],['Pull',1],['Legs',1],['Push',1],['Pull',1],['Legs',1],0],rumah:[['Atas',1],['Bawah',1],0,['Atas',1],['Bawah',1],['Jalan'],0],pask:[0,['PBB',1],0,['PBB',1],0,['For- masi',1],0],run:[['Lari',1],0,['Lari',1],0,0,['Lari',1],0],mma:[['Strik- ing'],['Grapp- ling'],['Kuat'],['Wrest- ling'],['MMA ringan'],['Spar- ring',1],0]};
 /* ---------- simpanan ---------- */
-const EMPTY=()=>({v:1,done:{},notes:{},checks:{},tema:'',log:[],skills:[],units:{},plans:{},calc:null,last:null});
+const EMPTY=()=>({v:1,done:{},notes:{},checks:{},tema:'',log:[],kartu:{},bstreak:{},skills:[],units:{},plans:{},calc:null,last:null});
 let S=EMPTY(),db=null;
 const open=()=>new Promise(r=>{try{const q=indexedDB.open('myskills',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
 const load=()=>new Promise(r=>{if(!db)return r();const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>{if(q.result)S={...EMPTY(),...q.result};r()};q.onerror=()=>r()});
@@ -21,12 +21,12 @@ const findU=id=>{for(const s of all()){const u=units(s).find(u=>u.id===id);if(u)
 const findP=id=>{for(const s of all()){const p=plans(s).find(p=>p.id===id);if(p)return{s,p}}};
 const mins=p=>p.b.reduce((a,b)=>a+b[0],0);
 /* ---------- gambar ---------- */
-const il=f=>{const[,k,a]=f.split(':');return IL[k](SPLIT[a]||+a)};
-const thumb=u=>{if(u.img)return`<img src="${esc(u.img)}" alt="">`;const f=(u.f||[])[0];if(!f)return`<i aria-hidden="true">${esc(u.t[0])}</i>`;if(typeof f!=='string')return`<i aria-hidden="true">${f.calc?'kkal':f.sc?'Do':'Beat'}</i>`;return f.startsWith('IL:')?il(f):FIG.svg(G[f],G[f].fr.length>1?1:0)};
+const il=f=>{const[,k,a]=f.split(':');return IL[k](SPLIT[a]||(k==='lap'?a:+a))};
+const thumb=u=>{if(u.img)return`<img src="${esc(u.img)}" alt="">`;const f=(u.f||[])[0];if(!f)return`<i aria-hidden="true">${esc(u.t[0])}</i>`;if(typeof f!=='string')return`<i aria-hidden="true">${f.calc?'kkal':f.sc?'Do':BHS.thumb(f)||'Beat'}</i>`;return f.startsWith('IL:')?il(f):FIG.svg(G[f],G[f].fr.length>1?1:0)};
 const LAB={CR:'Crash',HH:'Hi-hat',T1:'Tom 1',T2:'Tom 2',SN:'Snare',FT:'Floor',BD:'Kick'};
 let figs=[];
 const figure=(f,i)=>{
- if(typeof f!=='string')return f.calc?calc():f.sc?scale(f,i):drum(f,i);
+ if(typeof f!=='string')return f.calc?calc():f.sc?scale(f,i):BHS.fig(f,i)||drum(f,i);
  if(f.startsWith('IL:'))return`<figure class="stage">${il(f).replace('class="fg"','class="fg big"')}</figure>`;
  const F=G[f],n=F.fr.length;
  return`<figure class="stage" data-fig="${f}"><svg class="fg big" viewBox="${F.vb||'0 0 260 200'}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(F.fr.map(x=>x.c).join('. '))}">${FIG.draw(F,F.fr[0].p)}</svg><figcaption>${esc(F.fr[0].c)}</figcaption>${n>1?`<div class="frs">${F.fr.map((x,j)=>`<button data-a="frame" data-i="${j}" aria-pressed="false" aria-label="Posisi ${j+1}: ${esc(x.c)}">${FIG.svg(F,j)}</button>`).join('')}<button class="pl" data-a="play">Jeda</button></div>`:''}</figure>`};
@@ -67,15 +67,15 @@ const results=()=>{const q=query.toLowerCase().trim();if(!q)return'';const r=[];
  return`<h2>${r.length} materi ditemukan</h2><div class="list">${r.slice(0,40).map(x=>item(x[1],x[2])).join('')}</div>`};
 let deferred=null,reg=null;const canInstall=()=>window.top===window&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone;
 /* ikon dan saringan */
-const IC={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',latih:'<circle cx="8" cy="7" r="3"/><path d="M2.5 20c0-4 2.4-6.5 5.500-6.500S13.500 16 13.500 20M15 5h6v7h-5M17.500 15.500 21 20"/>',alat:'<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 2.500h5M12 2.500V6"/>',data:'<circle cx="12" cy="8" r="4"/><path d="M4 20.500c.6-4.500 3.600-7 8-7s7.400 2.500 8 7"/>',kal:'<path d="M12 21c4.200 0 7-2.600 7-6.500 0-4.500-4-6-4.500-11.500-3 1.500-4.500 4-4.300 6.500C9 9 8.500 8 8.500 7 6.300 9 5 11.500 5 14.500 5 18.400 7.800 21 12 21z"/>',main:'<path d="M8 5v14l11-7z"/>',cari:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>',maju:'<path d="m9 5 7 7-7 7"/>',balik:'<path d="m15 5-7 7 7 7"/>'};
+const IC={bicara:'<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.500h8M8 12.500h5"/>',home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',latih:'<circle cx="8" cy="7" r="3"/><path d="M2.5 20c0-4 2.4-6.5 5.500-6.500S13.500 16 13.500 20M15 5h6v7h-5M17.500 15.500 21 20"/>',alat:'<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 2.500h5M12 2.500V6"/>',data:'<circle cx="12" cy="8" r="4"/><path d="M4 20.500c.6-4.500 3.600-7 8-7s7.400 2.500 8 7"/>',kal:'<path d="M12 21c4.200 0 7-2.600 7-6.500 0-4.500-4-6-4.500-11.500-3 1.500-4.500 4-4.300 6.500C9 9 8.500 8 8.500 7 6.300 9 5 11.500 5 14.500 5 18.400 7.800 21 12 21z"/>',main:'<path d="M8 5v14l11-7z"/>',cari:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>',maju:'<path d="m9 5 7 7-7 7"/>',balik:'<path d="m15 5-7 7 7 7"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const sar={},saring=(k,L)=>`<div class="fl" role="group" aria-label="Saring">${[['','Semua'],...L].map(([v,t])=>`<button data-a="saring" data-k="${esc(k)}" data-v="${esc(v)}" aria-pressed="${(sar[k]||'')===v}">${esc(t)}</button>`).join('')}</div>`;
 const V={
 home(){const l=S.last&&findU(S.last),p=findP('p-gw1'),nd=all().reduce((a,s)=>a+prog(s)[0],0),GL=GROUPS.filter(([g])=>!sar.home||sar.home===g);
- return`<header class="top c g-presisi beranda"><div class="w"><div class="jd"><h1>My skills</h1>${canInstall()?'<button class="k kcl" data-a="install">Instal</button>':nd?`<b class="nd">${nd} dikuasai</b>`:''}</div><div class="cr">${ic('cari')}<input id="q" type="search" aria-label="Cari materi" placeholder="Cari: hip thrust, fade, jab" value="${esc(query)}"></div></div></header>
+ return`<header class="top c g-presisi beranda"><div class="w"><div class="jd"><h1>My skills</h1>${canInstall()?'<button class="k kcl" data-a="install">Instal</button>':nd?`<b class="nd">${nd} dikuasai</b>`:''}</div><div class="cr">${ic('cari')}<input id="q" type="search" aria-label="Cari materi" placeholder="Cari: jab, futsal, hiragana, morse" value="${esc(query)}"></div></div></header>
  <div class="w"><div id="res">${results()}</div>
  <div id="groups" ${query?'hidden':''}>${l?`<a class="lanjut c g-${l.s.g}" href="#u-${l.u.id}"><span class="th">${thumb(l.u)}</span><span><small>Lanjutkan, ${esc(l.s.n)}</small><b>${esc(l.u.t)}</b></span>${ic('maju')}</a>`:`<a class="lanjut c g-tubuh" href="#p-${p.p.id}"><span class="th">${FIG.svg(G.squatg,1)}</span><span><small>Mulai dari sini</small><b>${esc(p.p.t)}</b></span>${ic('maju')}</a>`}
- <div class="pintas"><a href="#latih">${ic('main')}Mulai sesi</a><a href="#alat">${ic('alat')}Timer</a><a href="#u-n-hitung">${ic('kal')}Hitung kalori</a></div>
+ <div class="pintas"><a href="#latih">${ic('main')}Mulai sesi</a><a href="#alat">${ic('alat')}Timer</a><a href="#u-n-hitung">${ic('kal')}Hitung kalori</a><a href="#u-en-kartu">${ic('bicara')}Bicara Inggris</a></div>
  ${saring('home',GROUPS)}${GL.map(([g,n])=>{const L=all().filter(s=>s.g===g);return`<h2>${n}</h2><div class="tiles">${L.map(tile).join('')}${g==='tambahan'?'<a class="tile add" href="#new-skill"><b>Tambah skill</b><span>Slot untuk skill barumu</span></a>':''}</div>`}).join('')}</div></div>`},
 s(id){const s=skill(id);if(!s)return V.none();const[d,n]=prog(s),tab=tabs[id]||'belajar',ks=[...new Set(units(s).map(u=>u.k||'Materi'))],cats=[...(s.order||[]).filter(k=>ks.includes(k)),...ks.filter(k=>!(s.order||[]).includes(k))];
  const T=(k,t)=>`<button role="tab" data-a="tab" data-t="${k}" data-s="${id}" aria-selected="${tab===k}">${t}</button>`;
@@ -104,7 +104,7 @@ data(){const nd=all().reduce((a,s)=>a+prog(s)[0],0),nt=all().reduce((a,s)=>a+pro
  ${ak.length?`<h2>Kemajuan</h2>${ak.map(s=>{const[d,n]=prog(s);return`<a class="mj c g-${s.g}" href="#s-${s.id}"><b>${esc(s.n)}</b><span>${d} dari ${n}</span><span class="bar"><i style="width:${d/n*100}%"></i></span></a>`}).join('')}`:''}
  <h2>Tampilan</h2><div class="sg">${[['','Ikuti HP'],['light','Terang'],['dark','Gelap']].map(([v,t])=>`<button data-a="tema" data-v="${v}" aria-pressed="${(S.tema||'')===v}">${t}</button>`).join('')}</div>
  ${canInstall()?'<h2>Instal di HP</h2><p>Bisa dibuka dari layar utama dan tetap jalan tanpa internet.</p><button data-a="install">Instal aplikasi</button><div id="how"></div>':''}
- <h2>Pembaruan</h2><p>Versi 5. Aplikasi memperbarui diri sendiri saat dibuka dengan internet.</p><button class="q" data-a="cekBaru">Periksa pembaruan</button>
+ <h2>Pembaruan</h2><p>Versi 6. Aplikasi memperbarui diri sendiri saat dibuka dengan internet.</p><button class="q" data-a="cekBaru">Periksa pembaruan</button>
  <h2>Cadangan data</h2><p>Semua catatanmu hanya tersimpan di HP ini. Unduh cadangan sebulan sekali dan sebelum ganti HP.</p><div class="row"><button data-a="export">Unduh cadangan</button><button class="q" data-a="copyData">Salin sebagai teks</button></div>
  <details class="lp"><summary>Pulihkan dari cadangan</summary><p>Data dari cadangan digabung dengan yang ada sekarang.</p><input id="imp" type="file" accept="application/json,.json,.txt" aria-label="Pilih berkas cadangan"><label for="impt">Atau tempel teks cadangan</label><textarea id="impt"></textarea><button class="q" data-a="importText" style="margin-top:10px">Pulihkan dari teks</button></details>
  <details class="lp"><summary>Hapus data</summary><p>Catatan, skill tambahan, kemajuan, dan riwayat akan hilang dari HP ini.</p><button class="bad" data-a="wipe">Hapus semua data pribadi</button></details></div>`},
@@ -145,7 +145,7 @@ const tickRound=()=>{const l=(T.end-Date.now())/1000;if(l<=0){if(T.ph==='prep'){
 const readT=()=>{T.w=Math.max(5,+$('#rw').value||180);T.rs=Math.max(0,+$('#rr').value||0);T.n=Math.max(1,+$('#rn').value||1);T.on=0;T.ph='ready';T.r=1;T.rem=T.w;paintT()};
 /* ---------- navigasi ---------- */
 let pend=null,metroOn=0;
-const render=()=>{AU.stop();const h=decodeURIComponent(location.hash.slice(1))||'home';let m,html;document.body.classList.remove('full');
+const render=()=>{AU.stop();BHS.henti();const h=decodeURIComponent(location.hash.slice(1))||'home';let m,html;document.body.classList.remove('full');
  if(m=h.match(/^run-(.+)$/)){const r=findP(m[1]);if(!r)html=V.none();else{R={...r,i:0,on:0,rem:r.p.b[0][0]*60,over:0};document.body.classList.add('full');paintRun();scrollTo(0,0);return}}
  R=null;if(!T.on){wake?.release?.();wake=null}
  if(m=h.match(/^((?:new|edit)-(?:skill|unit|plan))(?:-(.+))?$/))html=V.form(m[1],m[2]);
@@ -164,10 +164,10 @@ const merge=t=>{let d;try{d=JSON.parse(t)}catch{return toast('Berkas cadangan ti
  const cu=u=>({...u,t:String(u.t||'Tanpa judul'),lv:+u.lv||1,s:Array.isArray(u.s)?u.s.map(String):[],e:Array.isArray(u.e)?u.e.filter(Array.isArray):undefined,f:undefined,tool:undefined,mine:1}),cp=p=>({...p,t:String(p.t||'Rencana'),b:(Array.isArray(p.b)?p.b:[]).filter(Array.isArray).map(b=>[Math.max(1,+b[0]||5),String(b[1]||''),String(b[2]||'')]),mine:1});
  S.skills=byId(S.skills,n.skills).map(s=>({id:s.id,n:String(s.n||'Skill'),d:String(s.d||'')}));S.log=byId(S.log,n.log).sort((a,b)=>b.at-a.at);
  for(const k in n.units||{})if(ok(k))S.units[k]=byId(S.units[k],n.units[k]).map(cu);for(const k in n.plans||{})if(ok(k))S.plans[k]=byId(S.plans[k],n.plans[k]).map(cp).filter(p=>p.b.length);
- S.done={...n.done,...S.done};S.checks={...n.checks,...S.checks};for(const k in n.notes||{})if(!S.notes[k])S.notes[k]=String(n.notes[k]);save();toast('Cadangan dipulihkan');render()};
+ S.done={...n.done,...S.done};for(const k of['kartu','bstreak'])if(n[k]&&typeof n[k]==='object')S[k]={...Object.fromEntries(Object.entries(n[k]).filter(x=>Array.isArray(x[1])).map(x=>[x[0],x[1].map(Number)])),...S[k]};S.checks={...n.checks,...S.checks};for(const k in n.notes||{})if(!S.notes[k])S.notes[k]=String(n.notes[k]);save();toast('Cadangan dipulihkan');render()};
 const dump=()=>JSON.stringify({app:'myskills',at:new Date().toISOString(),state:S});
 const shrink=f=>new Promise((r,x)=>{const i=new Image(),o=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(o);r(c.toDataURL('image/jpeg',.78))};i.onerror=x;i.src=o});
-const A={
+const A={...BHS.A,
 saring(b){const{k,v}=b.dataset,x=b.parentElement.scrollLeft,y=scrollY;sar[k]=v;render();const f=$('.fl');f.scrollLeft=x;const t=f.getBoundingClientRect().top+scrollY-($('.tabs')?.offsetHeight||0);scrollTo(0,Math.min(y,t));const n=$('[aria-pressed=true]',f);n.focus({preventScroll:true});f.scrollTo({left:n.offsetLeft-f.offsetLeft-60,behavior:still?'auto':'smooth'})},
 alatTab(b){sar.alat=b.dataset.v;$$('[data-sek]').forEach(e=>e.hidden=e.dataset.sek!==sar.alat);$$('.sg button').forEach(e=>e.setAttribute('aria-pressed',e===b))},
 cepat(b){$('#rp').value=b.dataset.v;const x=b.dataset.v.split(',');$('#rw').value=x[0];$('#rr').value=x[1];$('#rn').value=x[2];readT();$$('.cp button').forEach(e=>e.setAttribute('aria-pressed',e===b))},
@@ -211,6 +211,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 });
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 addEventListener('appinstalled',()=>toast('My Skills terpasang'));
+BHS.init({get S(){return S},save,toast,esc,SK:()=>SK});BHS.cari=i=>findU(location.hash.slice(3)).u.f[i];
 (async()=>{db=await open();await load();tema();nav();navigator.storage?.persist?.().catch?.(()=>{});
  if('serviceWorker'in navigator&&window.top===window){const w=navigator.serviceWorker;let ada=!!w.controller,baru=0;const sibuk=()=>T.on||R?.on||metroOn||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||!!$('form[data-f]'),muat=()=>{if(baru&&!sibuk()){baru=0;setTimeout(()=>location.reload(),350)}};
   w.addEventListener('controllerchange',()=>{if(!ada){ada=true;return}baru=1;toast('Versi baru siap');muat()});addEventListener('hashchange',()=>setTimeout(muat,60));
