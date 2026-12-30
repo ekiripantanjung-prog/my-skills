@@ -1,5 +1,5 @@
 // Naikkan angka versi setiap kali isi aplikasi berubah.
-const V='myskills-v4';
+const V='myskills-v5';
 const FILES=['./','index.html','css/app.css','fonts/archivo.woff2','manifest.webmanifest','js/figure.js','js/poses.js','js/illus.js','js/audio.js','js/app.js','js/data/00.js','js/data/gym.js','js/data/gym-otot.js','js/data/gym-program.js','js/data/lari.js','js/data/laga.js','js/data/presisi.js','js/data/panggung.js','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Aplikasi lama (v1 sampai v3) belum bisa memuat ulang sendiri, jadi dimuat ulang dari sini.
